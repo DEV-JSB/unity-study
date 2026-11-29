@@ -16,14 +16,35 @@ namespace SkillFeatureStudy
 
         // 다섯 번째 평타 치명타 (검사기의 B) → EveryNthBaseAttackCriticalMod(5)
         // 평타 다섯 번째마다 치명타 (피해 2배)
-        EveryFifthBaseAttackCritical,
+        EveryNthBaseAttackCritical,
 
         // 받는 피해 감소 (검사기의 C) → DamageTakenReductionMod(0.1f)
         // 받는 피해 10% 감소. 두 개 끼면 20%.
         // 치명상 버티기와 같이 끼면 감소가 먼저고, 쓰러지나 판정은 감소한 피해로 한다
-        DamageTakenReduction10,
+        DamageTakenReduction,
     }
 
+
+    public enum EParamType
+    {
+        IntType,
+        FloatType,
+        StringType,
+        None
+    }
+
+    public enum EEffectType
+    {
+        ForceCritical,
+        LeaveHp,
+        AddDamageDecreaseRatio
+    }
+    public enum EConditionType
+    {
+        LethalDamage,
+        EveryNthBaseAttack,
+        UniqueActivationCountBelow
+    }
     // 유니크가 구독하는 사건 종류. 값 하나 = Hero 의 사건(Observer) 하나.
     public enum ETriggerType
     {

@@ -84,11 +84,70 @@ namespace SkillFeatureStudy
             DamageCalculator.ApplyDamageContext(target, new DamageContext(damage, false, false));
         }
 
+        // 비워 두면 검사기가 코드로 만든 정답 표(BuildCheckerTable)를 쓴다.
+        // SO 에셋을 넣으면 그 에셋으로 검사한다 → 기획 데이터(에셋 값)가 정답 동작을 내는지 확인할 때 쓴다
+        [SerializeField] private UniqueModTableSO _uniqueModTable;
+
+        // 정답 표. 유니크 세 개를 표 값으로 적은 것 (SO 에셋을 처음 만들 때 이 값을 그대로 옮기면 된다)
+        private static UniqueModTableSO BuildCheckerTable()
+        {
+            var uniqueModTable = ScriptableObject.CreateInstance<UniqueModTableSO>();
+            uniqueModTable.Rows = new List<UniqueModRowData>
+            {
+                new UniqueModRowData
+                {
+                    UniqueType = EUniqueType.SurviveLethalOncePerStage,
+                    TriggerType = ETriggerType.DamageApplying,
+                    ConditionEntries = new List<UniqueConditionEntry>
+                    {
+                        new UniqueConditionEntry { ConditionType = EConditionType.LethalDamage, Param = NewParam("", EParamType.None) },
+                        new UniqueConditionEntry { ConditionType = EConditionType.UniqueActivationCountBelow, Param = NewParam("1", EParamType.IntType) },
+                    },
+                    EffectEntries = new List<UniqueEffectEntry>
+                    {
+                        new UniqueEffectEntry { EffectType = EEffectType.LeaveHp, Param = NewParam("1", EParamType.FloatType) },
+                    },
+                },
+                new UniqueModRowData
+                {
+                    UniqueType = EUniqueType.EveryNthBaseAttackCritical,
+                    TriggerType = ETriggerType.BaseAttacking,
+                    ConditionEntries = new List<UniqueConditionEntry>
+                    {
+                        new UniqueConditionEntry { ConditionType = EConditionType.EveryNthBaseAttack, Param = NewParam("5", EParamType.IntType) },
+                    },
+                    EffectEntries = new List<UniqueEffectEntry>
+                    {
+                        new UniqueEffectEntry { EffectType = EEffectType.ForceCritical, Param = NewParam("", EParamType.None) },
+                    },
+                },
+                new UniqueModRowData
+                {
+                    UniqueType = EUniqueType.DamageTakenReduction,
+                    TriggerType = ETriggerType.DamageModifying,
+                    ConditionEntries = new List<UniqueConditionEntry>(),
+                    EffectEntries = new List<UniqueEffectEntry>
+                    {
+                        new UniqueEffectEntry { EffectType = EEffectType.AddDamageDecreaseRatio, Param = NewParam("0.1", EParamType.FloatType) },
+                    },
+                },
+            };
+            return uniqueModTable;
+        }
+
+        // 코드로 만들면 Unity 직렬화기가 채워 주지 않아서 UniqueParam 을 직접 new 한다
+        private static UniqueParam NewParam(string paramValue, EParamType paramType)
+        {
+            return new UniqueParam { Value = paramValue, ParamType = paramType };
+        }
+
         [ContextMenu("유니크 동작 검사 실행")]
         private void RunAllScenarios()
         {
             // 게임 시작 때 한 번 부르는 자리를 대신한다
-            UniqueModHandler.Initialize();
+            bool isAssetTable = _uniqueModTable != null;
+            UniqueModHandler.Initialize(isAssetTable ? _uniqueModTable : BuildCheckerTable());
+            Debug.Log(isAssetTable ? $"유니크 표: SO 에셋 ({_uniqueModTable.name})" : "유니크 표: 검사기 정답 표 (코드)");
 
             var scenarioRunners = new List<Func<ScenarioRecord>>
             {
@@ -209,7 +268,7 @@ namespace SkillFeatureStudy
             var scenarioRecord = new ScenarioRecord("4. B 다섯 번째 평타마다 치명타");
 
             var attackerWithUnique = new Hero("Archer", 100f, 10f);
-            attackerWithUnique.Equip(new Gear(401UL, EUniqueType.EveryFifthBaseAttackCritical));
+            attackerWithUnique.Equip(new Gear(401UL, EUniqueType.EveryNthBaseAttackCritical));
             var targetOfUnique = new Hero("Dummy", 1000f, 0f);
             var stage = new Stage();
             stage.StartStage();
@@ -239,8 +298,8 @@ namespace SkillFeatureStudy
             var stage = new Stage();
             stage.StartStage();
 
-            var firstReductionGear = new Gear(501UL, EUniqueType.DamageTakenReduction10);
-            var secondReductionGear = new Gear(502UL, EUniqueType.DamageTakenReduction10);
+            var firstReductionGear = new Gear(501UL, EUniqueType.DamageTakenReduction);
+            var secondReductionGear = new Gear(502UL, EUniqueType.DamageTakenReduction);
 
             hero.Equip(firstReductionGear);
             DealDamage(hero, 100f);
@@ -267,7 +326,7 @@ namespace SkillFeatureStudy
             var reductionOwner = new Hero("ReductionOwner", 1000f, 10f);
             var surviveOwner = new Hero("SurviveOwner", 10f, 10f);
             var heroWithoutUnique = new Hero("NoUnique", 100f, 10f);
-            reductionOwner.Equip(new Gear(801UL, EUniqueType.DamageTakenReduction10));
+            reductionOwner.Equip(new Gear(801UL, EUniqueType.DamageTakenReduction));
             surviveOwner.Equip(new Gear(802UL, EUniqueType.SurviveLethalOncePerStage));
             var stage = new Stage();
             stage.StartStage();
@@ -289,7 +348,7 @@ namespace SkillFeatureStudy
             var scenarioRecord = new ScenarioRecord("6. A + C 순서 (감소 먼저, 치명상 판정 나중)");
             var hero = new Hero("Knight", 100f, 10f);
             hero.Equip(new Gear(601UL, EUniqueType.SurviveLethalOncePerStage));
-            hero.Equip(new Gear(602UL, EUniqueType.DamageTakenReduction10));
+            hero.Equip(new Gear(602UL, EUniqueType.DamageTakenReduction));
             var stage = new Stage();
             stage.StartStage();
 

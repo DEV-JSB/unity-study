@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b0210a69127ab449f491f05175c11d, type: 3}
+  m_Name: UniqueModTable
+  m_EditorClassIdentifier: 
+  Rows:
+  - UniqueType: 0
+    TriggerType: 0
+    ConditionEntries:
+    - ConditionType: 2
+      Param:
+        Value: 1
+        ParamType: 0
+    - ConditionType: 0
+      Param:
+        Value: 0
+        ParamType: 3
+    EffectEntries:
+    - EffectType: 1
+      Param:
+        Value: 1
+        ParamType: 1
+  - UniqueType: 1
+    TriggerType: 2
+    ConditionEntries:
+    - ConditionType: 1
+      Param:
+        Value: 5
+        ParamType: 0
+    EffectEntries:
+    - EffectType: 0
+      Param:
+        Value: 
+        ParamType: 3
+  - UniqueType: 2
+    TriggerType: 1
+    ConditionEntries: []
+    EffectEntries:
+    - EffectType: 2
+      Param:
+        Value: 0.1
+        ParamType: 1
